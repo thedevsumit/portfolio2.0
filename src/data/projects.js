@@ -3,7 +3,7 @@ export const projects = [
     id: "winsdrop",
     number: "01",
     title: "WinDrop",
-    tagline: "High-performance peer-to-peer file sharing powered by MERN and C++",
+    tagline: "Direct LAN file transfer with React, Node.js and a native C++ engine",
     description:
       "WinDrop combines a modern React interface with a native C++ networking core for peer discovery and direct file transmission.",
     longDescription:
@@ -48,7 +48,7 @@ export const projects = [
       "Message persistence with pagination",
     ],
     architecture: "React client → REST + Socket.IO → Express API → MongoDB",
-    links: { github: "https://github.com/thedevsumit", live: "https://gochatlly.onrender.com/" },
+    links: { github: "https://github.com/thedevsumit/Chatlly", live: "https://gochatlly.onrender.com/" },
     accent: "#20cfc8",
   },
   {

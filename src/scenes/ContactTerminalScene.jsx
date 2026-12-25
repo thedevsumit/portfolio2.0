@@ -4,6 +4,7 @@ import { Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useIsCoarsePointer } from '../hooks/useIsCoarsePointer'
+import { OptionalScene, supportsWebGL } from './OptionalScene'
 
 function FloatingPacket({ sent }) {
   const ref = useRef()
@@ -118,25 +119,27 @@ export const ContactTerminalScene = ({ sent }) => {
   const isCoarse = useIsCoarsePointer()
   const reduced = useReducedMotion()
 
-  if (isCoarse || reduced) {
-    return (
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="absolute inset-0 grid-backdrop opacity-30" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-radial-fade" />
-      </div>
-    )
-  }
+  const fallback = (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden>
+      <div className="absolute inset-0 grid-backdrop opacity-30" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-radial-fade" />
+    </div>
+  )
+
+  if (isCoarse || reduced || !supportsWebGL()) return fallback
 
   return (
-    <Canvas
-      dpr={[1, 1.4]}
-      camera={{ position: [0, 0, 2.4], fov: 50 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
-      style={{ background: 'transparent' }}
-    >
-      <Suspense fallback={null}>
-        <Scene sent={sent} />
-      </Suspense>
-    </Canvas>
+    <OptionalScene fallback={fallback}>
+      <Canvas
+        dpr={[1, 1.4]}
+        camera={{ position: [0, 0, 2.4], fov: 50 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
+        style={{ background: 'transparent' }}
+      >
+        <Suspense fallback={null}>
+          <Scene sent={sent} />
+        </Suspense>
+      </Canvas>
+    </OptionalScene>
   )
 }

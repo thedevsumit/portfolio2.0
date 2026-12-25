@@ -9,6 +9,7 @@ import {
 import * as THREE from 'three'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useIsCoarsePointer } from '../hooks/useIsCoarsePointer'
+import { OptionalScene, supportsWebGL } from './OptionalScene'
 import { useUIStore } from '../store/useUIStore'
 
 const techTokens = [
@@ -286,14 +287,14 @@ export const HeroScene = ({ compact = false }) => {
   const reduced = useReducedMotion()
   const setCursorVariant = useUIStore((s) => s.setCursorVariant)
 
-  if (isCoarse || reduced) {
-    return (
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] md:w-[420px] md:h-[420px] rounded-full bg-radial-fade" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 md:w-72 md:h-72 rounded-full border border-cyan-500/20 animate-pulse-slow" />
-      </div>
-    )
-  }
+  const fallback = (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] md:w-[420px] md:h-[420px] rounded-full bg-radial-fade" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 md:w-72 md:h-72 rounded-full border border-cyan-500/20 animate-pulse-slow" />
+    </div>
+  )
+
+  if (isCoarse || reduced || !supportsWebGL()) return fallback
 
   return (
     <div
@@ -302,16 +303,18 @@ export const HeroScene = ({ compact = false }) => {
       onMouseLeave={() => setCursorVariant('default')}
       aria-label="Interactive 3D developer universe"
     >
-      <Canvas
-        dpr={[1, compact ? 1.2 : 1.5]}
-        camera={{ position: [0, 0, compact ? 9 : 8], fov: compact ? 38 : 45 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        style={{ background: 'transparent' }}
-      >
-        <Suspense fallback={null}>
-          <PointerBridge compact={compact} />
-        </Suspense>
-      </Canvas>
+      <OptionalScene fallback={fallback}>
+        <Canvas
+          dpr={[1, compact ? 1.2 : 1.5]}
+          camera={{ position: [0, 0, compact ? 9 : 8], fov: compact ? 38 : 45 }}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          style={{ background: 'transparent' }}
+        >
+          <Suspense fallback={null}>
+            <PointerBridge compact={compact} />
+          </Suspense>
+        </Canvas>
+      </OptionalScene>
     </div>
   )
 }
